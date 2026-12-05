@@ -30,6 +30,22 @@ The `@` path is a normal DeepSeek Harness file reference, so both the composer a
 
 The reference survives into the transcript as a chip. Clicking it navigates through the Sidebar's file address, so an already-open preview scrolls to the line instead of opening a duplicate tab.
 
+## Install in Harness
+
+Quick quote is a plugin bundle: it installs into your current profile, and every Session of that profile then has it.
+
+1. Open **Plugins**.
+2. Choose **Add plugin**, then **Install a third-party plugin**.
+3. In **Package name or address**, enter either:
+   - the absolute path of a local checkout, for example `/Users/you/Documents/dsh-quickquote`;
+   - the Git repository, `https://github.com/guoruibiao/dsh-quickquote` (or `git@github.com:guoruibiao/dsh-quickquote.git` when your SSH keys are set up).
+4. Install. Under **Installed**, the bundle appears as **Quick quote** (`@local/dsh-quickquote`) and its `quickquote` plugin row runs.
+5. Reload the page. The floating action is a client module, so a page reload picks it up; if the old client module stays cached, restart DSH.
+
+Local checkout or Git repository? Installing the directory **links** it into the profile, so editing these files and reloading the page is enough while you iterate. Installing from Git copies the repository into the profile instead: later commits in your local clone do not reach the installed copy, and updating means installing again.
+
+To turn it off, switch the bundle off under **Plugins**, or uninstall it there. Messages already sent keep their reference text; only the floating action and the chip styling go away. The plugin needs no configuration, no credentials, and no Host permission, and it installs nowhere else — unsupported previews simply show no action.
+
 ## Details worth knowing
 
 - **No contents travel.** A reference is a pointer; the agent reads the file with its own tools, which is what keeps a quoted line range honest.
@@ -37,10 +53,6 @@ The reference survives into the transcript as a chip. Clicking it navigates thro
 - **Your draft is kept.** With text already in the composer the reference is appended as a new paragraph; a composer locked by an in-flight send reports a toast instead of dropping it silently.
 - **It gets out of the way.** Pressing elsewhere, scrolling, resizing, losing window focus, or Escape fades the pill out; the next selection brings it back at the new caret.
 - **Keyboard and motion.** Enter or Space activates the pill; `prefers-reduced-motion` skips the enter and exit animations.
-
-## Install
-
-Open **Plugins** and choose **Add plugin**, then pick this directory. The bundle links into the profile, so edits here take effect after a page refresh — or an application restart when a fresh client module generation is needed.
 
 ## Files
 
