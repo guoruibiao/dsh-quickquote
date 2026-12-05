@@ -1,0 +1,4 @@
+# Quick quote — file-tree and preview references into the composer.
+- insert:
+    - id: quickquote
+      name: '@local/dsh-quickquote'

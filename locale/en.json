@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Quick quote",
+    "description": "Floats an Add to chat action at the end of a selection in the right Sidebar preview and inserts @file L12-L30 into the composer, where the sent reference stays a chip that opens the file at its first line. Workspace tree rows and a preview's path header also offer Quote in chat. References carry no file contents (the agent still reads the file), and previews without source lines — Markdown, PDF, images, Office — show no action.",
+    "detail": "docs/DETAIL.md"
+  }
+}

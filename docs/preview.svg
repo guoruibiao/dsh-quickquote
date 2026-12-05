@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-labelledby="quickquote-hero-title">
+  <title id="quickquote-hero-title">Selecting lines in a file preview floats an Add to chat action, and the file with its line range appears as one reference in the composer</title>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- preview pane -->
+    <rect x="32" y="40" width="300" height="200" rx="12" fill="#8b949e" fill-opacity="0.05" stroke="#8b949e" stroke-opacity="0.32" stroke-width="1"/>
+    <rect x="48" y="52" width="96" height="8" rx="4" fill="#8b949e" fill-opacity="0.35"/>
+    <line x1="48" y1="70" x2="316" y2="70" stroke="#8b949e" stroke-opacity="0.16" stroke-width="1"/>
+
+    <!-- selected lines -->
+    <rect x="44" y="118" width="184" height="60" rx="6" fill="#2f6fed" fill-opacity="0.1"/>
+    <rect x="48" y="84" width="150" height="8" rx="4" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="48" y="104" width="190" height="8" rx="4" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="48" y="124" width="120" height="8" rx="4" fill="#2f6fed" fill-opacity="0.85"/>
+    <rect x="48" y="144" width="170" height="8" rx="4" fill="#2f6fed" fill-opacity="0.85"/>
+    <rect x="48" y="164" width="140" height="8" rx="4" fill="#2f6fed" fill-opacity="0.85"/>
+    <rect x="48" y="184" width="200" height="8" rx="4" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="48" y="204" width="110" height="8" rx="4" fill="#8b949e" fill-opacity="0.26"/>
+    <line x1="191" y1="158" x2="191" y2="176" stroke="#2f6fed" stroke-width="2"/>
+
+    <!-- floating action at the selection's end -->
+    <rect x="129" y="182" width="124" height="30" rx="15" fill="#2f6fed"/>
+    <line x1="143" y1="197" x2="159" y2="197" stroke="#ffffff" stroke-width="2"/>
+    <line x1="151" y1="189" x2="151" y2="205" stroke="#ffffff" stroke-width="2"/>
+    <rect x="166" y="193" width="42" height="8" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+    <rect x="214" y="190" width="26" height="14" rx="7" fill="#ffffff" fill-opacity="0.22"/>
+
+    <!-- composer with the inserted reference -->
+    <rect x="420" y="150" width="188" height="84" rx="14" fill="#8b949e" fill-opacity="0.05" stroke="#8b949e" stroke-opacity="0.32" stroke-width="1"/>
+    <rect x="436" y="166" width="118" height="26" rx="7" fill="#2f6fed" fill-opacity="0.12" stroke="#2f6fed" stroke-opacity="0.4" stroke-width="1"/>
+    <rect x="445" y="173" width="9" height="12" rx="2" fill="none" stroke="#2f6fed" stroke-opacity="0.8" stroke-width="1.2"/>
+    <line x1="448" y1="177" x2="451" y2="177" stroke="#2f6fed" stroke-opacity="0.7" stroke-width="1"/>
+    <line x1="448" y1="180" x2="451" y2="180" stroke="#2f6fed" stroke-opacity="0.7" stroke-width="1"/>
+    <rect x="460" y="176" width="44" height="6" rx="3" fill="#2f6fed" fill-opacity="0.5"/>
+    <rect x="510" y="171" width="32" height="16" rx="8" fill="#2f6fed" fill-opacity="0.18"/>
+    <line x1="558" y1="172" x2="558" y2="186" stroke="#2f6fed" stroke-opacity="0.85" stroke-width="2"/>
+    <rect x="436" y="206" width="88" height="6" rx="3" fill="#8b949e" fill-opacity="0.22"/>
+
+    <!-- the action feeding the composer -->
+    <line x1="340" y1="192" x2="399" y2="192" stroke="#8b949e" stroke-opacity="0.45" stroke-width="1.5"/>
+    <path d="M399 186 L411 192 L399 198" fill="none" stroke="#8b949e" stroke-opacity="0.45" stroke-width="1.5"/>
+  </g>
+</svg>

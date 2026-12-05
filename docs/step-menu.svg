@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-labelledby="quickquote-step-menu-title">
+  <title id="quickquote-step-menu-title">Right-clicking a file in the workspace tree offers the same Quote in chat action, which inserts the file reference without a line range</title>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- workspace tree -->
+    <rect x="32" y="48" width="240" height="204" rx="12" fill="#8b949e" fill-opacity="0.05" stroke="#8b949e" stroke-opacity="0.32" stroke-width="1"/>
+    <rect x="48" y="60" width="72" height="8" rx="4" fill="#8b949e" fill-opacity="0.3"/>
+    <line x1="48" y1="78" x2="256" y2="78" stroke="#8b949e" stroke-opacity="0.16" stroke-width="1"/>
+
+    <rect x="48" y="93" width="10" height="10" rx="2" fill="none" stroke="#8b949e" stroke-opacity="0.4" stroke-width="1.2"/>
+    <rect x="66" y="95" width="96" height="6" rx="3" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="48" y="121" width="10" height="10" rx="2" fill="none" stroke="#8b949e" stroke-opacity="0.4" stroke-width="1.2"/>
+    <rect x="66" y="123" width="120" height="6" rx="3" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="48" y="149" width="10" height="10" rx="2" fill="none" stroke="#8b949e" stroke-opacity="0.4" stroke-width="1.2"/>
+    <rect x="66" y="151" width="84" height="6" rx="3" fill="#8b949e" fill-opacity="0.26"/>
+
+    <!-- the hovered file row -->
+    <rect x="40" y="170" width="224" height="24" rx="6" fill="#2f6fed" fill-opacity="0.1"/>
+    <rect x="48" y="177" width="10" height="10" rx="2" fill="none" stroke="#2f6fed" stroke-opacity="0.75" stroke-width="1.2"/>
+    <rect x="66" y="179" width="132" height="6" rx="3" fill="#2f6fed" fill-opacity="0.7"/>
+
+    <rect x="48" y="205" width="10" height="10" rx="2" fill="none" stroke="#8b949e" stroke-opacity="0.4" stroke-width="1.2"/>
+    <rect x="66" y="207" width="110" height="6" rx="3" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="48" y="233" width="10" height="10" rx="2" fill="none" stroke="#8b949e" stroke-opacity="0.4" stroke-width="1.2"/>
+    <rect x="66" y="235" width="92" height="6" rx="3" fill="#8b949e" fill-opacity="0.26"/>
+    <path d="M196 182 L210 188 L203 190 L200 197 Z" fill="#8b949e" fill-opacity="0.7"/>
+
+    <!-- shared context menu, the contributed action last -->
+    <rect x="300" y="96" width="204" height="112" rx="10" fill="#8b949e" fill-opacity="0.06" stroke="#8b949e" stroke-opacity="0.3" stroke-width="1"/>
+    <rect x="316" y="117" width="10" height="10" rx="2" fill="#8b949e" fill-opacity="0.3"/>
+    <rect x="336" y="119" width="96" height="6" rx="3" fill="#8b949e" fill-opacity="0.28"/>
+    <rect x="316" y="145" width="10" height="10" rx="2" fill="#8b949e" fill-opacity="0.3"/>
+    <rect x="336" y="147" width="72" height="6" rx="3" fill="#8b949e" fill-opacity="0.28"/>
+    <line x1="308" y1="158" x2="488" y2="158" stroke="#8b949e" stroke-opacity="0.14" stroke-width="1"/>
+    <line x1="321" y1="166" x2="321" y2="180" stroke="#2f6fed" stroke-width="1.8"/>
+    <line x1="314" y1="173" x2="328" y2="173" stroke="#2f6fed" stroke-width="1.8"/>
+    <rect x="336" y="170" width="84" height="6" rx="3" fill="#2f6fed" fill-opacity="0.6"/>
+  </g>
+</svg>

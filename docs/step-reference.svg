@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-labelledby="quickquote-step-reference-title">
+  <title id="quickquote-step-reference-title">A sent message carries the reference as one chip, and clicking it opens the file at the first line of the range</title>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- sent message -->
+    <rect x="32" y="64" width="300" height="96" rx="14" fill="#8b949e" fill-opacity="0.06" stroke="#8b949e" stroke-opacity="0.3" stroke-width="1"/>
+    <rect x="48" y="84" width="140" height="26" rx="7" fill="#2f6fed" fill-opacity="0.12" stroke="#2f6fed" stroke-opacity="0.4" stroke-width="1"/>
+    <rect x="57" y="91" width="9" height="12" rx="2" fill="none" stroke="#2f6fed" stroke-opacity="0.8" stroke-width="1.2"/>
+    <line x1="60" y1="95" x2="63" y2="95" stroke="#2f6fed" stroke-opacity="0.7" stroke-width="1"/>
+    <line x1="60" y1="98" x2="63" y2="98" stroke="#2f6fed" stroke-opacity="0.7" stroke-width="1"/>
+    <rect x="72" y="94" width="52" height="6" rx="3" fill="#2f6fed" fill-opacity="0.5"/>
+    <rect x="132" y="89" width="42" height="16" rx="8" fill="#2f6fed" fill-opacity="0.18"/>
+    <rect x="48" y="126" width="180" height="6" rx="3" fill="#8b949e" fill-opacity="0.24"/>
+    <path d="M174 100 L188 106 L181 108 L178 115 Z" fill="#8b949e" fill-opacity="0.75"/>
+
+    <!-- the file it opens -->
+    <rect x="420" y="48" width="188" height="204" rx="12" fill="#8b949e" fill-opacity="0.05" stroke="#8b949e" stroke-opacity="0.32" stroke-width="1"/>
+    <rect x="436" y="60" width="72" height="8" rx="4" fill="#8b949e" fill-opacity="0.3"/>
+    <line x1="436" y1="80" x2="592" y2="80" stroke="#8b949e" stroke-opacity="0.16" stroke-width="1"/>
+    <rect x="436" y="94" width="120" height="8" rx="4" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="436" y="138" width="140" height="8" rx="4" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="436" y="160" width="96" height="8" rx="4" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="436" y="182" width="150" height="8" rx="4" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="436" y="204" width="110" height="8" rx="4" fill="#8b949e" fill-opacity="0.26"/>
+    <rect x="428" y="108" width="172" height="24" rx="5" fill="#2f6fed" fill-opacity="0.1"/>
+    <rect x="436" y="116" width="120" height="8" rx="4" fill="#2f6fed" fill-opacity="0.85"/>
+    <rect x="430" y="112" width="3" height="16" rx="1.5" fill="#2f6fed"/>
+
+    <!-- following the reference -->
+    <line x1="340" y1="112" x2="399" y2="112" stroke="#8b949e" stroke-opacity="0.45" stroke-width="1.5"/>
+    <path d="M399 106 L411 112 L399 118" fill="none" stroke="#8b949e" stroke-opacity="0.45" stroke-width="1.5"/>
+  </g>
+</svg>
