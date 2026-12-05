@@ -24,6 +24,18 @@ The `@` path is a normal DeepSeek Harness file reference, so both the composer a
 
 ![Right-clicking a file in the workspace tree offers the same Quote in chat action](docs/step-menu.svg)
 
+## Which previews it works in
+
+| Preview | What the action writes |
+|---|---|
+| Code — TypeScript, JavaScript, Python, Go, Rust, JSON, YAML, TOML, CSS/SCSS, SQL, shell, diffs, and the rest of the highlighted set | `@path L12-L30` |
+| Plain text — the fallback renderer for `.txt`, `.log`, `LICENSE`, `.env`, and anything else recognised as text | `@path L12-L30` |
+| Markdown — `.md`, `.markdown` | `@path L12-L30` when the selected lines appear verbatim in the source; otherwise `@path` for the whole file |
+| CSV / TSV switched to the **Code** view | `@path L12-L30` |
+| Spreadsheet view, PDF, HTML, images, Word, PowerPoint | No action — these previews draw no source lines, so there is no honest range to send |
+
+Line numbers for code and text come from the renderer's own rows. Markdown renders its syntax away, so the plugin reads the file and looks for the selected text; a heading, a bolded run, or a selection that crosses formatting keeps its text but matches no run, and the action falls back to the whole file instead of guessing.
+
 ## Reading a reference back
 
 ![Clicking the reference chip in a sent message opens the file at its first line](docs/step-reference.svg)
@@ -49,7 +61,7 @@ To turn it off, switch the bundle off under **Plugins**, or uninstall it there. 
 ## Details worth knowing
 
 - **No contents travel.** A reference is a pointer; the agent reads the file with its own tools, which is what keeps a quoted line range honest.
-- **Only precise selections qualify.** Line numbers come from the preview's own line rows, so plain-text and highlighted code previews work, while Markdown, HTML, PDF, image and Office previews show no pill — there is no honest range to send.
+- **Only precise selections qualify.** See [Which previews it works in](#which-previews-it-works-in): code, plain text and CSV-as-code carry their own line rows, Markdown is resolved against the source, and previews that draw none stay silent.
 - **Your draft is kept.** With text already in the composer the reference is appended as a new paragraph; a composer locked by an in-flight send reports a toast instead of dropping it silently.
 - **It gets out of the way.** Pressing elsewhere, scrolling, resizing, losing window focus, or Escape fades the pill out; the next selection brings it back at the new caret.
 - **Keyboard and motion.** Enter or Space activates the pill; `prefers-reduced-motion` skips the enter and exit animations.

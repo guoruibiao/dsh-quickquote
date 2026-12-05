@@ -38,6 +38,7 @@ window.__ModuleLoader__.load({
       'menu.quote': '引用到对话',
       'action.add': '添加到对话',
       'action.addTitle': '把 {file} 的第 {range} 行添加到对话',
+      'action.addWholeTitle': '把整个 {file} 添加到对话',
       'action.added': '已添加',
       'chip.open': '在右侧打开第 {line} 行',
       'toast.failed': '无法插入引用：输入框当前不可编辑',
@@ -47,6 +48,7 @@ window.__ModuleLoader__.load({
       'menu.quote': 'Quote in chat',
       'action.add': 'Add to chat',
       'action.addTitle': 'Add lines {range} of {file} to the chat',
+      'action.addWholeTitle': 'Add {file} to the chat',
       'action.added': 'Added',
       'chip.open': 'Open line {line} in the sidebar',
       'toast.failed': 'Could not insert the reference: the composer is not editable right now',
@@ -314,11 +316,11 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Text nodes of the preview body that carry a source line, with their line numbers.
+     * Rows of the preview body that carry their own source line numbers.
      * @param body - the preview's scrolling body.
-     * @returns ordered line rows and a reader for their line numbers, or nothing when the renderer maps no lines.
+     * @returns ordered rows and a reader for their line numbers, or nothing when the renderer draws none.
      */
-    function sourceLines(body) {
+    function lineMapper(body) {
       // Only the code renderer maps document lines; a Markdown body may also
       // contain code blocks, whose lines are not source lines.
       const code = body.querySelector('[data-code-preview]')
@@ -333,18 +335,128 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * Whether the preview renders Markdown, which draws HTML with no source rows.
+     * @param body - the preview's scrolling body.
+     * @returns true for the Markdown renderer.
+     */
+    function rendersMarkdown(body) {
+      return body.querySelector('[data-document-markdown]') !== null
+    }
+
+    /** Source text of Markdown previews, loaded on demand and keyed by Session and path. */
+    const sourceCache = new Map()
+    const SOURCE_PAGE_LIMIT = 8
+    const SOURCE_LINE_LIMIT = 12000
+    const SOURCE_ENTRIES = 8
+    /** In-flight page reads, aborted when the plugin unloads. */
+    const sourceControllers = new Set()
+
+    /**
+     * Source lines of one file, or the record still reading them.
+     *
+     * A Markdown preview draws HTML, so its selection can only be turned into
+     * line numbers by finding that text in the source the renderer was given.
+     * @param ctx - client root context carrying the workspace Remote.
+     * @param sessionId - Session whose workspace resolves the path.
+     * @param path - workspace-relative path.
+     * @returns a cache record whose `state` is loading, ready, or failed.
+     */
+    function sourceOf(ctx, sessionId, path) {
+      const key = `${sessionId}\u0000${path}`
+      const known = sourceCache.get(key)
+      if (known !== undefined) return known
+      const record = { state: 'loading', lines: undefined, settled: undefined }
+      sourceCache.set(key, record)
+      if (sourceCache.size > SOURCE_ENTRIES) {
+        const oldest = sourceCache.keys().next().value
+        if (oldest !== undefined) sourceCache.delete(oldest)
+      }
+      const remote = ctx?.remote?.workspaceFiles
+      if (remote?.read === undefined) {
+        record.state = 'failed'
+        return record
+      }
+      const controller = new AbortController()
+      sourceControllers.add(controller)
+      void (async () => {
+        const parts = []
+        let offset = 1
+        let read = 0
+        try {
+          // A page cap and a line cap: past either, the file is not a document
+          // someone quotes from, so the action falls back to the whole file.
+          for (let page = 0; page < SOURCE_PAGE_LIMIT; page += 1) {
+            const result = await remote.read(sessionId, path, { offset }, controller.signal)
+            if (result?.ok !== true) {
+              record.state = 'failed'
+              break
+            }
+            parts.push(result.value.text)
+            read += result.value.lines
+            if (read > SOURCE_LINE_LIMIT) {
+              record.state = 'truncated'
+              break
+            }
+            if (result.value.eof === true || result.value.lines === 0) {
+              record.state = 'ready'
+              break
+            }
+            offset = result.value.offset + result.value.lines
+          }
+          if (record.state === 'ready') record.lines = parts.join('\n').split('\n')
+          else if (record.state === 'loading') record.state = 'truncated'
+        } catch {
+          record.state = 'failed'
+        } finally {
+          sourceControllers.delete(controller)
+          record.settled?.()
+        }
+      })()
+      return record
+    }
+
+    /**
+     * Find the selected text in the source lines.
+     *
+     * Only a verbatim run of lines counts: Markdown renders away its inline
+     * markers, so a heading or a bolded run simply matches no range and the
+     * action falls back to the whole file instead of guessing.
+     * @param lines - source lines, 0-based.
+     * @param text - selected text as the browser renders it.
+     * @returns the 1-based line range, or undefined when the text is not verbatim in the source.
+     */
+    function locateLines(lines, text) {
+      const wanted = text.split('\n').map(line => line.trim()).filter(line => line !== '')
+      if (wanted.length === 0 || wanted.length > 200) return undefined
+      const scan = (count) => {
+        for (let start = 0; start + count <= lines.length; start += 1) {
+          let same = true
+          for (let index = 0; index < count; index += 1) {
+            if (lines[start + index].trim() !== wanted[index]) {
+              same = false
+              break
+            }
+          }
+          if (same) return { from: start + 1, to: start + count }
+        }
+        return undefined
+      }
+      // A selection that starts or ends mid-line keeps its partial edge; retry
+      // without that last fragment before giving up.
+      return scan(wanted.length) ?? (wanted.length > 1 ? scan(wanted.length - 1) : undefined)
+    }
+
+    /**
      * Viewport box of the caret at the selection's moving end.
      *
      * The focus point is where the pointer or keyboard stopped, including a
      * backwards selection; a collapsed range there reports the caret box. Empty
-     * boxes fall back to the selection's last line box so the pill still lands
-     * somewhere sensible.
+     * boxes fall back to the selection's own rectangles.
      * @param selection - live document selection.
      * @param range - its single range.
-     * @param fallback - last selected line row.
-     * @returns the caret's client rectangle.
+     * @returns the caret's client rectangle, or undefined when nothing is measurable.
      */
-    function caretRect(selection, range, fallback) {
+    function caretRect(selection, range) {
       const node = selection.focusNode
       if (node !== null) {
         try {
@@ -362,12 +474,29 @@ window.__ModuleLoader__.load({
       const rect = collapsed.getBoundingClientRect()
       if (rect.width !== 0 || rect.height !== 0) return rect
       const rects = range.getClientRects()
-      return rects.length > 0 ? rects[rects.length - 1] : fallback.getBoundingClientRect()
+      return rects.length > 0 ? rects[rects.length - 1] : undefined
+    }
+
+    /**
+     * Place the pill under the caret, above it when the viewport floor is close.
+     * @param caret - caret box.
+     * @returns fixed-position offsets.
+     */
+    function placeAt(caret) {
+      const half = 56
+      const left = Math.min(Math.max(caret.right, half + 8), window.innerWidth - half - 8)
+      const below = caret.bottom + 8
+      const top = below + 34 <= window.innerHeight ? below : Math.max(8, caret.top - 42)
+      return { left, top }
     }
 
     /**
      * Describe the current selection when it lies inside a file preview.
-     * @returns the selected file, its line range, and where to float the action.
+     *
+     * A renderer that draws source rows answers with its line range; the
+     * Markdown renderer answers with the selected text, which the caller turns
+     * into a range once the source arrives.
+     * @returns the selection to quote, or undefined when nothing usable is selected.
      */
     function measureSelection() {
       const selection = document.getSelection()
@@ -380,29 +509,34 @@ window.__ModuleLoader__.load({
       if (file === undefined) return undefined
       const body = file.root.querySelector('[data-textpreview-body]')
       if (body === null || !body.contains(anchor)) return undefined
-      const mapped = sourceLines(body)
-      if (mapped === undefined) return undefined
-      const hit = mapped.rows.filter(row => range.intersectsNode(row))
-      if (hit.length === 0) return undefined
-      // Anchor on the moving end of the selection — the caret the pointer or
-      // keyboard stopped at — because a long row's box ends at the pane edge,
-      // which puts the pill far from the pointer.
-      const caret = caretRect(selection, range, hit[hit.length - 1])
-      // Centered on the caret and kept inside the viewport; below the caret when
-      // it fits, above it otherwise, so the pill never covers the selection.
-      const half = 56
-      const left = Math.min(Math.max(caret.right, half + 8), window.innerWidth - half - 8)
-      const below = caret.bottom + 8
-      const top = below + 34 <= window.innerHeight
-        ? below
-        : Math.max(8, caret.top - 42)
+
+      const mapped = lineMapper(body)
+      if (mapped !== undefined) {
+        const hit = mapped.rows.filter(row => range.intersectsNode(row))
+        if (hit.length === 0) return undefined
+        // Anchor on the moving end of the selection — the caret the pointer or
+        // keyboard stopped at — because a long row's box ends at the pane edge,
+        // which puts the pill far from the pointer.
+        const caret = caretRect(selection, range) ?? hit[hit.length - 1].getBoundingClientRect()
+        return {
+          sessionId: file.sessionId,
+          path: file.path,
+          from: mapped.lineOf(hit[0]),
+          to: mapped.lineOf(hit[hit.length - 1]),
+          ...placeAt(caret),
+        }
+      }
+
+      if (!rendersMarkdown(body)) return undefined
+      const caret = caretRect(selection, range)
+      if (caret === undefined) return undefined
+      const text = range.toString()
+      if (text.trim() === '') return undefined
       return {
         sessionId: file.sessionId,
         path: file.path,
-        from: mapped.lineOf(hit[0]),
-        to: mapped.lineOf(hit[hit.length - 1]),
-        left,
-        top,
+        text,
+        ...placeAt(caret),
       }
     }
 
@@ -470,20 +604,32 @@ window.__ModuleLoader__.load({
 
       React.useEffect(() => {
         let frame = 0
+        const schedule = () => {
+          if (frame === 0) frame = window.requestAnimationFrame(() => { frame = 0; measure() })
+        }
         const measure = () => {
-          frame = 0
           if (Date.now() < holdUntil.current) return
           if (dragging.current) return
-          const next = measureSelection()
+          let next = measureSelection()
           if (next === undefined) {
             dismiss()
             return
           }
+          if (next.text !== undefined) {
+            // The Markdown renderer draws HTML, so the range comes from the
+            // source: wait for the read, then locate the selected text in it.
+            const record = sourceOf(ctxRef.current, next.sessionId, next.path)
+            if (record.state === 'loading') {
+              record.settled = schedule
+              return
+            }
+            const located = record.state === 'ready' && record.lines !== undefined
+              ? locateLines(record.lines, next.text)
+              : undefined
+            next = { ...next, text: undefined, from: located?.from, to: located?.to }
+          }
           if (phaseRef.current === 'leaving') setPhase('shown')
           apply(next)
-        }
-        const schedule = () => {
-          if (frame === 0) frame = window.requestAnimationFrame(measure)
         }
         const onPointerDown = (event) => {
           dragging.current = true
@@ -526,11 +672,18 @@ window.__ModuleLoader__.load({
 
       if (hint === undefined) return null
       const added = phase === 'added'
-      const rangeText = hint.from === hint.to ? String(hint.from) : `${hint.from}-${hint.to}`
-      const badge = `L${rangeText}`
+      const hasRange = hint.from !== undefined
+      const rangeText = hasRange
+        ? (hint.to === undefined || hint.to === hint.from ? String(hint.from) : `${hint.from}-${hint.to}`)
+        : undefined
+      const badge = rangeText === undefined ? undefined : `L${rangeText}`
       const file = hint.path.split(/[\\/]/u).filter(Boolean).at(-1) ?? hint.path
       const label = added ? t('action.added') : t('action.add')
-      const title = added ? t('action.added') : t('action.addTitle', { file, range: rangeText })
+      const title = added
+        ? t('action.added')
+        : rangeText === undefined
+          ? t('action.addWholeTitle', { file })
+          : t('action.addTitle', { file, range: rangeText })
       const add = () => {
         if (added) return
         const text = locationOf(hint.path, hint.from, hint.to)
@@ -562,7 +715,7 @@ window.__ModuleLoader__.load({
       },
       h('span', { key: 'glyph', className: 'quickquote-glyph' }, added ? CheckGlyph() : AddGlyph()),
       h('span', { key: 'label' }, label),
-      added ? null : h('span', { key: 'range', className: 'quickquote-range' }, badge))
+      added || badge === undefined ? null : h('span', { key: 'range', className: 'quickquote-range' }, badge))
     }
 
     /**
@@ -619,7 +772,10 @@ window.__ModuleLoader__.load({
 
     return {
       name: '@local/dsh-quickquote',
-      inject: ['slots', 'locale', 'sessions', 'contextMenus', 'uiConversation', 'sidebarRight'],
+      inject: [
+        'slots', 'locale', 'sessions', 'contextMenus', 'uiConversation', 'sidebarRight',
+        'remote', 'remote.workspaceFiles',
+      ],
       apply(ctx) {
         ctxRef.current = ctx
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'quickquote: dictionaries')
@@ -674,6 +830,13 @@ window.__ModuleLoader__.load({
             }]
           },
         }), 'quickquote: file context menu')
+
+        // Page reads for Markdown previews live as long as the plugin does.
+        ctx.effect(() => () => {
+          for (const controller of sourceControllers) controller.abort()
+          sourceControllers.clear()
+          sourceCache.clear()
+        }, 'quickquote: source reads')
 
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay',
